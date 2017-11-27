@@ -16,7 +16,7 @@ While CBC Casper research began as an exploration of Proof of Stake consensus al
 However, these protocols (including Casper TFG) can be used in other settings as well, where they may actually be very useful. In fact, due to the theoretically optimal overhead it can offer in some situations, it may be very well suited for some traditional applications of consensus protocols.
 
 ## Wait, what's Proof of Stake?
-You can read a wonderful FAQ about PoS [here](https://github.com/ethereum/wiki/wiki/Proof of Stake-FAQ).
+You can read a wonderful FAQ about PoS [here](https://github.com/ethereum/wiki/wiki/Proof-of-Stake-FAQ).
 
 ## Other than the PoS consensus protocol for a blockchain, what other consensus protocols exist in the CBC Casper family?
 Currently, there are three protocols in the CBC Casper family.
