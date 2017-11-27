@@ -61,18 +61,18 @@ We do this by specifying a variety of "safety oracles" for validators to use. Th
 Currently, all existing safety oracles have been inspired by the ideal adversary.
 
 ## What is the ideal adversary?
-The ideal adversary is a certain type of safety oracle. Essentially, an ideal adversary safety oracles works by simulating the entire rest of the network trying to convince you that your estimate is not the valid estimate.
+The ideal adversary is a certain type of safety oracle. Essentially, an ideal adversary safety oracle works by simulating the entire rest of the network trying to convince you that your estimate is not the valid estimate.
 
-The intuition is that if this ideal adversary cannot convince you that your estimate is different, then certainly nothing will be able to convince you that you estimate is different. After all, nothing else is as perfect as the ideal adversary <3.
+The intuition is that if this ideal adversary cannot convince you to change your estimate, then certainly nothing will be able to convince you to change your estimate. After all, nothing else is as perfect as the ideal adversary <3.
 
 
 ## What safety oracles exist today?
 Currently, there are three safety oracles that exist in the PoC codebase.
 
 1. [Adversary Oracle](https://github.com/ethereum/cbc-casper/blob/master/casper/safety_oracles/adversary_oracle.py)
-This oracle follows from the ideal adversary. Given a view and some estimate to attack, the ideal adversary creates models of all other validators in the network. It then proceeds to simulate an "attack" on the given estimate. If it change the estimate in the view to a different estimate, by message passing between the other simulated validators, then the attack has succeeded, and the estimate is not safe. Else, the estimate is safe.
+This oracle follows from the ideal adversary. Given a view and some estimate to attack, the ideal adversary creates models of all other validators in the network. It then proceeds to simulate an "attack" on the given estimate. If it can change the estimate in the view to a different estimate by message passing between the other simulated validators, then the attack succeeds, and the estimate is not safe. Else, the estimate is safe.
 
-Note that this oracle is not an "ideal" adversary, as this would likely be to inefficient to run. Instead, this oracle converts any given view to a "binary version" and runs the attack on this. For example, you can imagine the estimate "Block 0x1b532... is the block at height 100" can be reframed as "True or false, Block 0x1b532... is the block at height 100." This allows us to make some efficiency gains in regards to the adversaries attack, as well as making reasoning about the effectiveness of the adversary easier.
+Note that this oracle is not an "ideal" adversary, as this would likely be too inefficient to run. Instead, this oracle converts any given view to a "binary version" and runs the attack on this. For example, you can imagine the estimate "Block 0x1b532... is the block at height 100" can be reframed as "True or False, Block 0x1b532... is the block at height 100." This allows us to make some efficiency gains in regards to the adversaries attack, as well as making reasoning about the effectiveness of the adversary easier.
 
 This technique of using a lower-bound on the oracle is used in a variety of safety oracles, as in general it makes reasoning about the oracle easier as well as more efficient.
 
@@ -89,9 +89,9 @@ The name of this oracle gives a good clue as to the next step: we search for the
 Note that this oracle is also a lower bound and will only recognize safety in certain situations.
 
 3. [Turan Oracle](https://github.com/ethereum/cbc-casper/blob/master/casper/safety_oracles/turan_oracle.py)
-This oracle uses a very similar process to the Clique oracle in that it considers edges between validators in graph. However, instead of performing an search for the largest clique in this graph (or even constructing the graph), this graph uses [Turan's Theorem](https://en.wikipedia.org/wiki/Tur%C3%A1n%27s_theorem) to find the minimum size of a clique that must exist in this graph.
+This oracle uses a very similar process to the Clique oracle in that it considers edges between validators in graph. However, instead of performing a search for the largest clique in this graph (or even constructing the graph), this graph uses [Turan's Theorem](https://en.wikipedia.org/wiki/Tur%C3%A1n%27s_theorem) to find the minimum size of a clique that must exist in this graph.
 
-From there, it uses the same process as above to detect if the passed estimate is safe as well as calculate the (minimum amount of) fault tolerance that must exist on this estimate.
+From there, it uses the same process as above to detect if the estimate is safe as well as calculate the (minimum amount of) fault tolerance that must exist on this estimate.
 
 There are many other designs for oracles that may/will exist in the future that should be explored!
 
