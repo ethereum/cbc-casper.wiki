@@ -35,7 +35,7 @@ Casper FFG is designed as an overlay to an existing PoW blockchain (or any chain
 
 Casper TFG is more dramatic overhaul to blockchain consensus, and as a result cannot be added "on-top" of an existing protocol. Fundamentally, it differs from Casper FFG because it changes votes themselves to blocks. TODO: Add more differences.
 
-The above differences make Casper FFG much easier to implement on the existing Ethereum chain (or any PoW blockchain for that matter), meaning it will likely be the first PoS protocol that is used by Ethereum. The research will likely to inform each other into the future as PoS continues to evolve an improve.  
+The above differences make Casper FFG much easier to implement on the existing Ethereum chain (or any PoW blockchain for that matter), meaning it will likely be the first PoS protocol that is used by Ethereum. The research will likely to inform each other into the future as PoS continues to evolve and improve.  
 
 ## I don't follow the consensus safety proof. What's the intuition here, and how does estimate safety relate?
 Although the consensus safety proof for all CBC Casper protocols is relatively simple (check out [Paxos](https://lamport.azurewebsites.net/pubs/lamport-paxos.pdf) :D), it's still worth working through without any notation. The goal of a consensus safety proof is to show that, for any two nodes (we may say validators) that make a decision on some value, they are deciding on the same value.
