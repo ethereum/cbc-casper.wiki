@@ -9,17 +9,17 @@ CBC Casper is a method for "deriving" [consensus protocols](https://en.wikipedia
 We will explore these benefits (and tradeoffs) throughout the rest of this FAQ!
 
 ## What is a "consensus protocol"?
-Imagine you are the owner of 10 computers, and you want these computers to agree on a random number between 1 and 100 (for some reason). They aren't very reliable computers, and so you want to make sure that even if some computers act un-expectedly (or totally crash) that the rest of the computers will still be able to agree on a value.
+Imagine you are the owner of 10 computers, and you want these computers to agree on a random number between 1 and 100 (for some reason). They aren't very reliable computers, and so you want to make sure that even if some computers act unexpectedly (or totally crash) that the rest of the computers will still be able to agree on a value.
 
 How can you make sure that all non-faulty computers will agree on the same value? This is the fundamental problem of consensus - getting different nodes to decide on the same "output."
 
-To be considered an interesting, a consensus protocol must satisfy a variety of properties. For example, we can't just hardcode every single process to pick the number "1" (let's be honest, this would be super boring), so we only consider non-trivial protocols where nodes must communicate to coordinate their choice.
+To be considered an interesting, a consensus protocol must satisfy a variety of properties. For example, we can't just hardcode every single process to pick the number "1" (this would be super boring), so we only consider non-trivial protocols where nodes must communicate to coordinate their choice.
 
 Furthermore, a consensus protocol must satisfy agreement. This means that any two nodes who decide must decide on the same value (e.g. it's no good if one computer decides "11" and another decides "12"). We will call any consensus protocol that satisfies agreement "safe." That is, a consensus protocol is “safe” (in some context) if it is impossible for two (protocol-following) nodes to make different decisions (in said context).
 
 This definition is littered with the “context” because consensus protocols might fail to be safe in the context of unpredictable network message delays and nodes crashing or misbehaving. For example, if all-but-one of your computers fail, it may be impossible for this lonely one to decide on a number :(.
 
-Note that the "output" of a consensus protocol is not limited to a single number. It could a bit, a number, or an ordered set of transactions - which is why we might find them interesting in the first place!
+Note that the "output" of a consensus protocol is not limited to a single number. It could a bit, a number, or an ordered set of transactions - which gives you a reason to find them interesting in the first place!
 
 ## Hold up. Isn't CBC Casper just a Proof of Stake (PoS) consensus protocol for a blockchain?
 
@@ -48,39 +48,28 @@ Casper TFG is a much more dramatic overhaul to blockchain consensus and cannot b
 
 As a result of these differences, the finality gadget is much easier to implement on the existing Ethereum chain, and so will likely be the first PoS protocol used by Ethereum (yay!). In the future, the two branches of research will continue to inform each other as PoS continues to evolve and improve.
 
-## You keep mentioning "decisions" and "finality." What are they, and how do they relate to PoS consensus protocols?
+## You keep mentioning "decisions." What is a decision, and how does they relate to PoS consensus protocols?
 
 Let's return to our previous example about consensus. You have 10 computers that are attempting to agree on a number between 1 and 100. In traditional consensus literature, at the end of the consensus protocols execution, nodes "decide" on an output. In the case of our example, this means nodes would decide on a value like "76."
 
 If you're coming from the blockchain world, the concept of a decision might seem a bit strange. For PoW blockchains that exist today, instead of permanently deciding that block X will be at height Y, this block becomes "increasingly safe" as other blocks are built on top of it. It's easy to imagine that deciding on a block in a PoW blockchain and refusing to revert might lead permanent forks in the blockchain.
 
+Thus, instead of having a permanent "decision" on what block will be at what height (ignoring checkpointing), nodes maintain an "estimate" of what they think the blockchain is, where this estimate becomes more sure over time (hopefully!).
+
+However, in the case of a PoS protocol (at least any of the Casper flavor), we attempt to give nodes the ability to make decisions that are safe in some context. That is, it is impossible for two (protocol-following) nodes to make different decisions (in said context).
+
+## Wait, are you talking about adding developer checkpointing to PoS?
+
+No. Casper PoS protocols give nodes the ability to a) detect finality on blocks, and b) decide on these blocks. This means these nodes will refuse to revert from these blocks.
+
+## Wait, what is finality?
+
+In all current Casper iterations (and any good PoS protocol), there is a concept of economic finality. Generally, this means that, if a block has economic finality of X, then the only way the canonical history will contain a conflicting block is if someone (or some group) burns at least X.
+
+TODO: Explain more... tie this into the proof outline below!
 
 
-
-, the blockchain becomes increasingly “tamper-resistant” over time, making a 6 confirmation transaction “safer” than a 1 confirmation transaction.
-
-However, PoS
-
-In a public blockchain setting, there is the concept of economic finality. This means that some block (and some transactions in a block) will not be reverted unless someone is willing to lose some large sum of Ether.
-
-
-
-This idea of decisions m
-
-This is what we call a "decision," and
-
-This is a decision.
-
-In the case of the PoW blockchains that exist today, there isn't really the concept of a decision. Nodes receive blocks and add them to their chain,
-
-One of the properties that any good/useful/interesting consensus protocol has to satisfy is
-
-In traditional consensus literature, when
-
-
-
-
-## I don't follow the consensus safety proof. What's the intuition here, and how does estimate safety relate?
+## How do estimates and decisions relate to the consensus safety proof for all CBC Casper protocols?
 Although the consensus safety proof for all CBC Casper protocols is relatively simple (check out [Paxos](https://lamport.azurewebsites.net/pubs/lamport-paxos.pdf) :D), it's still worth working through without any notation. The goal of a consensus safety proof is to show that, for any two nodes (we may say validators) that make a decision on some value, they are deciding on the same value.
 
 Here is an very-rough outline of the CBC Casper safety proof:
