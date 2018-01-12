@@ -29,9 +29,11 @@ While CBC Casper research started as an exploration of Proof of Stake consensus 
   - Validators agree on 0 or 1
 2. Casper the Friendly Ordinal Consensus Protocol:
   - Validators agree on a number
-3. Casper the Friendly GHOST Protocol:
+3. Casper the Friendly List Orderer
+  - Validators agree on the ordering of a list
+4. Casper the Friendly GHOST Protocol:
   - Validators agree on a blockchain
-4. Casper the Friendly Concurrent Schedule Replication Protocol:
+5. Casper the Friendly Concurrent Schedule Replication Protocol:
   - Validators agree on a concurrent schedule
 
 Casper the Friendly GHOST (Casper TFG) is designed to be a Proof of Stake consensus protocol for a public blockchain, while the other consensus protocols listed above may be appropriate for other situations.
@@ -48,11 +50,11 @@ Casper TFG is a much more dramatic overhaul to blockchain consensus and cannot b
 
 As a result of these differences, the finality gadget is much easier to implement on the existing Ethereum chain, and so will likely be the first PoS protocol used by Ethereum (yay!). In the future, the two branches of research will continue to inform each other as PoS continues to evolve and improve.
 
-## You keep mentioning "decisions." What is a decision, and how does they relate to PoS consensus protocols?
+## What is a decision, and how does they relate to PoS consensus protocols?
 
 Let's return to our previous example about consensus. You have 10 computers that are attempting to agree on a number between 1 and 100. In traditional consensus literature, at the end of the consensus protocols execution, nodes "decide" on an output. In the case of our example, this means nodes would decide on a value like "76."
 
-If you're coming from the blockchain world, the concept of a decision might seem a bit strange. For PoW blockchains that exist today, instead of permanently deciding that block X will be at height Y, this block becomes "increasingly safe" as other blocks are built on top of it. It's easy to imagine that deciding on a block in a PoW blockchain and refusing to revert might lead permanent forks in the blockchain.
+If you're coming from the blockchain world, the concept of a decision might seem a bit strange. For Proof-of-Work blockchains that exist today, instead of permanently deciding that block X will be at height Y, this block becomes "increasingly safe" as other blocks are built on top of it. It's easy to imagine that deciding on a block in a PoW blockchain and refusing to revert might lead permanent forks in the blockchain.
 
 Thus, instead of having a permanent "decision" on what block will be at what height (ignoring checkpointing), nodes maintain an "estimate" of what they think the blockchain is, where this estimate becomes more sure over time (hopefully!).
 
@@ -60,7 +62,7 @@ However, in the case of a PoS protocol (at least any of the Casper flavor), we a
 
 ## Wait, are you talking about adding developer checkpointing to PoS?
 
-No. Casper PoS protocols give nodes the ability to a) detect finality on blocks, and b) decide on these blocks. This means these nodes will refuse to revert from these blocks.
+No. Casper PoS protocols give nodes the ability to a) detect finality on blocks, and b) decide on these blocks. After deciding, nodes will refuse to revert from these blocks.
 
 ## Wait, what is finality?
 
@@ -106,7 +108,7 @@ This oracle follows from the ideal adversary. Given a view and some estimate to 
 
 Note that this oracle is not an "ideal" adversary, as this would likely be too inefficient to run. Instead, this oracle converts any given view to a "binary version" and runs the attack on this. For example, you can imagine the estimate "Block 0x1b532... is the block at height 100" can be reframed as "True or False, Block 0x1b532... is the block at height 100." This allows us to make some efficiency gains in regards to the adversaries attack, as well as making reasoning about the effectiveness of the adversary easier.
 
-This technique of using a lower-bound on the oracle is used in a variety of safety oracles, as in general it makes reasoning about the oracle easier as well as more efficient.
+This technique of using a lower-bound on the oracle is used in a variety of safety oracles, as in general it makes reasoning about the oracle easier and running them more efficient.
 
 2. [Clique Oracle](https://github.com/ethereum/cbc-casper/blob/master/casper/safety_oracles/clique_oracle.py)
 This oracle also descends from the ideal adversary, but in a different way than the Adversary oracle above. This oracle can be thought of to be the ideal adversary looking at a given view and deciding if it is worth attacking in the first place.
@@ -129,17 +131,28 @@ There are many other designs for oracles that may/will exist in the future that 
 
 
 ## Isn't it easy to recognize other trivial cases where we have safety?
-For example, it might seem that if validators all have the same estimate, say "0", then we must have safety on "0". Unintivitly, this actually isn't the case. Consider the following example:
+For example, if all of the validators have the same estimate, can we safely decide on that estimate? Surprisingly, no. It's worth talking about this because it's actually fairly unintuitive.
+
+To detect safety, we need to be able to say more than just "validators latest messages have the same estimate," as there may be as-of-yet-undelivered messages floating around the network. This is a result of wanting to be able to have a consensus protocol that is safe with no timing assumptions!
+
+Reasoning about the possible existence of these messages (and figuring out if there's any possibility they will change validator's estimates) is exactly what the oracles described above do.
 
 
 ## How does Casper TFG relate to other Proof of Stake protocols that exist today?
+TODO
+
 This excludes Casper FFG. It is asynchronously safe, and provides explicit safety guarantees.
 
+
 ## What is an "in-protocol" finality threshold?
+TODO
+
 No defined 1/3
 
 ## Why is not having an "in-protocol" finality threshold useful?
-Removes incentives for cartelization
+TODO
+
+Removes incentives for cartelization (autocorrect tries to say caramelization here, which I hope it removes incentives for as well :) )
 
 
 ## Is CBC Casper efficient?
@@ -152,6 +165,10 @@ For validator overhead, there are a couple ways we can make things better:
 1. Forkchoice efficiency gains
 2. More efficient safety oracles
 
-# How does this relate to sharding?
+# How does the CBC approach relate to sharding?
 
-You can read an FAQ about sharding here{INSERT LINK}! This is an area of active research. TBD
+Sharding is a proposed method for scaling blockchains. You can read an FAQ about it [here](https://github.com/ethereum/wiki/wiki/Sharding-FAQ). 
+
+In general, this is a very active area of research. It's possible that a sharding approach will fit nicely into the CBC approach.
+
+Info is sparse, but you can read (a little bit) more [here](https://twitter.com/VladZamfir/status/945358660187893761).
