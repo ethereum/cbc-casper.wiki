@@ -15,7 +15,7 @@ How can you make sure that all non-faulty computers will agree on the same value
 
 To be considered interesting, a consensus protocol must satisfy a variety of properties. For example, we can't just hardcode every single computer to pick the number "1" (that's too simple), so we only consider non-trivial protocols where nodes must communicate in order to coordinate their choice.
 
-Furthermore, we want to make sure that any two nodes who decide on a number must decide on the same number (e.g. it's no good if one computer decides "11" and another decides "12"). We call any consensus protocol that satisfies this "safe." That is, a consensus protocol is “safe” (in some context) if it is impossible for two (protocol-following) nodes to make different decisions (in said context).
+Furthermore, we want to make sure that any two nodes who decide on a number will decide on the same number (e.g. it's no good if one computer decides "11" and another decides "12"). We call any consensus protocol that satisfies this "safe." That is, a consensus protocol is “safe” (in some context) if it is impossible for two (protocol-following) nodes to make different decisions (in said context).
 
 This definition is littered with the word “context” because consensus protocols may fail to be safe in the context of unpredictable network message delays and nodes crashing or misbehaving. For example, if all but one of your computers fail, it may be impossible for this lonely computer to decide on a number :(.
 
@@ -25,24 +25,21 @@ Note that the "output" of a consensus protocol is not limited to a single number
 
 While CBC Casper research started as an exploration of Proof of Stake consensus protocols for public blockchains, it has evolved into a more general branch of research. Currently, there are a five consensus protocols that exist in the CBC family:
 
-1. Casper the Friendly Binary Consensus Protocol:
-  - Validators agree on 0 or 1
-2. Casper the Friendly Ordinal Consensus Protocol:
-  - Validators agree on a number
-3. Casper the Friendly List Ordering Protocol:
-  - Validators agree on the ordering of a list
-4. Casper the Friendly GHOST Protocol:
-  - Validators agree on a blockchain
-5. Casper the Friendly Concurrent Schedule Replication Protocol:
-  - Validators agree on a concurrent schedule
+1. Casper the Friendly Binary Consensus Protocol: agree on _0_ or _1_
+2. Casper the Friendly Ordinal Consensus Protocol: agree on an integer
+3. Casper the Friendly List Ordering Protocol: agree on the ordering of a list
+4. Casper the Friendly GHOST Protocol: agree on a blockchain
+5. Casper the Friendly Concurrent Schedule Replication Protocol: agree on a concurrent schedule
 
 Casper the Friendly GHOST (Casper TFG) is designed to be a Proof of Stake consensus protocol for a public blockchain, while the other consensus protocols listed above may be appropriate for other situations.
 
 ## Wait, what's Proof of Stake?
-You can read a great FAQ about PoS [here](https://github.com/ethereum/wiki/wiki/Proof-of-Stake-FAQ).
+ In general, Proof of Stake (PoS) is a proposed replacement for [Proof of Work](https://en.bitcoin.it/wiki/Proof_of_work), the consensus algorithm that most public blockchains (Bitcoin, Ethereum) use today.
+
+ You can read a great FAQ about PoS [here](https://github.com/ethereum/wiki/wiki/Proof-of-Stake-FAQ), which will hopefully convince you of the relative benefits of PoS. We will expand on these benefits throughout the rest of this FAQ.
 
 ## How does Casper the Friendly GHOST (TFG) relate to other branches of Ethereum PoS research?
-The other main branch of Ethereum PoS research is known as Casper the Friendly Finality Gadget ([Casper FFG](https://ethresear.ch/t/casper-ffg-with-one-message-type-and-simpler-fork-choice-rule/103)). Both Casper TFG and Casper FFG are both PoS consensus protocols for public blockchains. However, the two protocols approach this in dramatically different ways.
+The other main branch of Ethereum PoS research is Casper the Friendly Finality Gadget ([Casper FFG](https://ethresear.ch/t/casper-ffg-with-one-message-type-and-simpler-fork-choice-rule/103)). Both Casper TFG and Casper FFG are both PoS consensus protocols for public blockchains. However, the two protocols approach this in dramatically different ways.
 
 Casper FFG is designed as an overlay to an existing PoW blockchain (or any chain with some "block proposal mechanism"). There are _epochs_ of some specified length (currently, 50 blocks) during which validators "vote" on the chain that they believe to be the canonical one. When two consecutive epochs achieve >2/3 votes-by-weight, the first epoch of these epochs is "finalized". This approach is heavily inspired by existing BFT consensus algorithms such as [PBFT](http://pmg.csail.mit.edu/papers/osdi99.pdf) and [Tendermint](https://tendermint.com/static/docs/tendermint.pdf), but FFG is simpler in that it only requires one message type (a vote). You can read more about Casper FFG [here](https://ethresear.ch/t/casper-ffg-with-one-message-type-and-simpler-fork-choice-rule/103/40).
 
@@ -52,9 +49,9 @@ As a result of these differences, the finality gadget is much easier to implemen
 
 ## What is a decision? How do decisions relate to PoS consensus protocols?
 
-Let's return to our previous example where we have ten computers that are attempting to come to consensus on a number between 1 and 100. In traditional consensus literature, at the end of the consensus protocol's execution (and if things go well), protocol-following nodes decide on an output of the consensus algorithm. For examples, our ten computers could end the protocol with a decision on the value "76".
+Let's return to our previous example with ten computers attempting to come to consensus on a number between 1 and 100. In traditional consensus literature, at the end of the consensus protocol's execution (and if things go well), protocol-following nodes decide on an output of the consensus algorithm. For examples, our ten computers could end the protocol with a decision on the value "76".
 
-If you're coming from the current public blockchain world, the concept of a decision might seem strange to you. After all, for all proof-of-work blockchains that exist today, explicit decisions like this aren't made; instead of permanently deciding that some block will be at some height, blocks become increasingly safe as new blocks are built on-top of them, but if some higher-weight chain is seen at any point in the future, this block may be reverted. Thus, instead of ever making explicit decisions about what the value of the consensus is, nodes in PoW land maintain an "estimate" of what they think the value of consensus is.
+If you're coming from the current public blockchain world, the concept of a decision might seem strange to you. After all, for all PoW blockchains that exist today, explicit decisions like this aren't made; instead of permanently deciding that some block will be at some height, blocks become increasingly safe as new blocks are built on-top of them, but if some higher-weight chain is seen at any point in the future, this block may be reverted. Thus, instead of ever making explicit decisions about what the value of the consensus is, nodes in PoW land maintain an "estimate" of what they think the value of consensus is.
 
 However, the PoS protocols we discuss here (both CBC Casper and Casper FFG) attempt to give nodes the ability to make decisions on blocks. Furthermore, these decisions are "safe", in that it is impossible for two protocol-following nodes to make conflicting decisions.
 
@@ -71,27 +68,41 @@ Here is a very rough outline of the safety proof:
 
 1. Every validator maintains a set of message they have seen. This is called a "view" or "protocol state."
 2. From this protocol state, a validator can use an "estimator function" to make an estimate about the current value of the consensus. For example, in binary consensus, the estimator would return a "0" or "1". In blockchain consensus, the estimator would say "the canonical blockchain is made up of block 0xaf42b...".
-3. Now, we define "estimate safety". An estimate is safe in a protocol state if it will be the estimate for any future protocol state. For example in binary consensus, if a validator can say "My estimate is 1, and no matter what messages I receive in the future, my estimate will be 1", then the estimate "1" is safe.
+3. Now, we define "estimate safety". An estimate is safe in a protocol state if it will be the estimate for any future protocol state. For example in binary consensus, if a validator can say "My estimate is 1, and no matter what messages I receive from other validators in the future, my estimate will be 1", then the estimate "1" is safe.
 
 To complete the proof, we can show that making a decision on a safe estimate is consensus safe. That is, if validator 1 detects their estimate _e1_ is safe and validator 2 detects that their estimate _e2_ is safe, it must be that _e1_, _e2_ do not conflict with each other. For example, in binary consensus, it should be impossible for one validator to detect safety on "1" while another detects safety on "0."
 
 To show that estimate safety leads to consensus safety is fairly straight forward. First, notice that we can construct a future-protocol state that both validators share by having each of them share all the messages they've seen with the other. By the definition of estimate safety, the estimate in the protocol state must be the same as both of their previous estimates. As one protocol state cannot have two conflicting estimates, thus these two validators must have not had conflicting estimates when they detected estimate safety!
 
-It's worth noting that we left out any mention of byzantine faults from our consensus safety proof. These can be added in fairly easily by saying that a protocol state stops being a future protocol state if there are too many byzantine faults in it. For more details, we recommend checking out the [Casper TFG spec](https://github.com/ethereum/research/blob/master/papers/CasperTFG/CasperTFG.pdf).
+## Wait, what about faulty validators?
+
+In the above safety proof, we left out any mention of faulty nodes or validators. However, nodes crashing or acting in unexpected ways may may make make it impossible for other nodes to make a decision at the end of the protocols execution, or lead to different nodes making conflicting decisions. As such, we have to make sure that our safety proof can handle these faults.
+
+First, let us define the three main types of faults we have to worry about in CBC:  crash faults, invalid messages, and equivocation.
+
+Crash faults are fairly self explanatory and occur when a node stops making messages. We don't have to worry about these faults in our safety proof, because although crashed nodes may make it impossible for other nodes to make decisions, they can clearly not cause different nodes to make different decisions.
+
+Nodes generating invalid messages is also a fairly easy, but broad, class of faults to understand. For example, if we are running a CBC Casper binary consensus protocol (where nodes are coming to consensus on either a _0_ or _1_), if a node makes a message the estimate _2_, this is clearly invalid! There are other types of invalid messages that are more interesting than the above example that we will expand on later in the FAQ.
+
+Equivocation is probably the most interesting of the possible faults. Essentially, a node is equivocating if it's running two copies of the consensus protocol, that are unaware of each other, at the same time. For example, if a validator simultaneously makes two messages, one with an estimate of _0_ and another the estimate _1_ (where neither message acknowledges the existence of the other), we say this validator is equivocating. Clearly, this type of behavior is bad when we are trying to get nodes to come to agreement on a value.
+
+## How does the safety proof work with these faulty validators?
+
+Now that we are equipped with knowledge about what faulty validators actually look like, we can talk about we handle them in the safety proof.
+
+Recall in the last step of the safety proof, when we said that two validators who both detected estimate safety had the same estimate, as we knew they shared a common future protocol state (that thus must have this estimate).
+
+However, we can handle faults in the safety proof by adding a condition that some set of messages is not a protocol state if there is greater than some number of faults. Thus, nodes are assured on making safe decisions (based on detecting estimate safety) if the common future of their views has less than some number of faults. If there are more than some number of faults, we cannot insure safety.
+
+For more detail on the above (as it is quite vague), check out the [Casper TFG specification](https://github.com/ethereum/research/blob/master/papers/CasperTFG/CasperTFG.pdf).
 
 
 ## How do validators actually detect estimate safety?
-In the above safety proof, we said that validators could make decisions on estimates that are safe. Thus, to complete the specification of our CBC Casper protocols, we must give validators a technique for detecting when their estimates are safe, so they can actually make decisions!
+In the above safety proof, we said that validators could make decisions on estimates that are safe. Thus, to complete the specification of our CBC Casper protocols, we must give validators a technique for detecting when their estimates are safe, so they can make decisions!
 
-We do this by specifying a variety of "safety oracles" for validators to use. Safety oracles take as input a protocol state and some estimate, and return true if the estimate is safe in that view and false otherwise. There are multiple oracles as some may be better suited for different situations (e.g. on resource-constrained devices).
+We do this by specifying a variety of "safety oracles" for validators to use. Safety oracles take as input a protocol state and some estimate, and return true if the estimate is safe in that protocol state and false otherwise. There are multiple oracles as some may be better suited for different situations (e.g. on resource-constrained devices).
 
 Furthermore, some of the oracles described below can explicitly calculate the "minimum amount of safety" that an estimate has.
-
-
-## What is the ideal adversary?
-The ideal adversary is a type of safety oracle. Essentially, the ideal adversary safety oracle works by simulating the entire rest of the network trying to convince you to change your estimate.
-
-The intuition is that if this ideal adversary cannot convince you to change your estimate, then certainly no set of new messages will be able to convince you to change your estimate. After all, nothing else is as perfect as the ideal adversary <3.
 
 
 ## What safety oracles exist today?
@@ -99,16 +110,16 @@ Currently, there are three safety oracles that exist in the proof of concept cod
 
 
 ### [Adversary Oracle](https://github.com/ethereum/cbc-casper/blob/master/casper/safety_oracles/adversary_oracle.py)
-This oracle follows directly from the ideal adversary. Given a protocol state and some estimate, the adversary oracle creates models of all other validators in the network and simulates these validators conspiring to change this estimate.
+Given a protocol state and some estimate, the adversary oracle creates models of all other validators in the network and simulates these validators conspiring to change this estimate.
 
 If it can simulate some protocol execution that leads to this estimate changing, then the attack has succeed, and the oracle will return false, as the estimate is not safe. If it can find no future protocol state where the estimate is different, then the estimate is safe, and the oracle returns true.
 
-Note that this adversary oracle is not the ideal adversary. Simulating _every_ possible future protocol state would take a bit too much work, so instead this oracle only considers a subset of all future possible states. It does this by converting a protocol state (or set of messages) into a "binary version," and then attacking this. For example, you can imagine the estimate "Block 0x1b532... is the block at height 100" can be reframed as "True or False, Block 0x1b532... is the block at height 100."
+Note that this adversary oracle is not an "ideal adversary," in the sense that it's attack may succeed where it would fail in the real world. This is a result of the adversary oracle being a lower-bound due to efficiency reasons.
 
-This technique of making the oracle a lower-bound is used in all current safety oracles, as it generally makes reasoning about the oracle easier and running them more efficient.
+Note that this oracle is a lower-bound in one direction: it will never say an estimate is safe when it is not safe, but it may say an estimate is not safe when it is safe. This technique of making the oracle a lower-bound is used in all current safety oracles, as it generally makes reasoning about the oracle easier and running them more efficient.
 
 ### [Clique Oracle](https://github.com/ethereum/cbc-casper/blob/master/casper/safety_oracles/clique_oracle.py)
-This oracle is also a descendant of the ideal adversary. The Clique Oracle can be thought of as the ideal adversary looking at a given view and deciding if it is worth attacking in the first place.
+At a high level, the Clique Oracle can be thought of as looking at a given view and deciding if it is worth attacking with the above adversary in the first place.
 
 First, from the protocol state and given estimate, we construct a graph in the following way:
 1. Create a node for each validator in the graph.
@@ -125,8 +136,9 @@ This oracle uses a very similar process to the Clique oracle, in that it conside
 
 From there, it uses the same process as above to detect if the estimate is safe as well as calculate the (minimum amount of) safety that must exists on this estimate.
 
+------
 
-There are many other designs for oracles that may/will exist in the future that should be explored (go for it :) ).
+There are many other designs for oracles that may/will exist in the future that should be explored. If you're interested in thinking about safety oracles (and maybe designing/implementing some), you can join the conversation [here](https://github.com/ethereum/cbc-casper/issues/134).
 
 ## Isn't it easy to recognize some trivial cases where an estimate is safety? For example, if all of the validators have the same estimate, can we safely decide on that estimate?
 Surprisingly, no. It's worth talking about this because it's actually fairly unintuitive.
@@ -135,12 +147,39 @@ To detect safety, we need to be able to say more than just "validators latest me
 
 Reasoning about the possible existence of these messages (and figuring out if there's any possibility they will change the validators' estimates) is exactly what the oracles described above do.
 
+## Safety with no timing assumptions...is there a name for that?
+
+Yep! A consensus protocol that is a safe with no timing assumptions can be called an asynchronously safe consensus protocol. Asynchronous means we make no assumptions about how long it takes messages to deliver, while a synchrony assumption means there is some assumption about the maximum amount of time it will take a message to be delivered.
+
+All protocols derived using the CBC approach are asynchronously safe consensus protocols.
+
+
+# NOTE: The FAQ is unfinished beneath this point. Venture forth at your own risk :)
+
+
+## What is liveness? How does it relate to safety in asynchrony?
+
+//TODO
 
 ## How does Casper TFG relate to other Proof of Stake protocols that exist today?
-TODO
+
+The two criteria we will use to segment existing PoS consensus protocols for public blockchains into different classes are: asynchronous safety and deposits/slashing conditions.
+
+1. why we use asynchronous safety
+2. why we need deposits/slashing conditions
+3. the first class is those without asynchronous safety and deposits/slashing conditions
+4. then we have casper, tendermint etc.
+
+## What is the Tradeoff Triangle?
+
+1. something that helps us further classify these protocols...
+2. explore and define the three tradeoffs
+3. talk about FFG in this context
+4. talk about how CBC can dance around in this triangle.
 
 ## What is an "in-protocol" finality threshold?
-TODO
+
+//TODO
 
 
 ## Why is the usual finality threshold 1/3?
@@ -163,7 +202,7 @@ Thus, we know that we can tolerate at most less than `n / 3` faults. A more rigo
 
 
 ## Why can't other consensus protocols have a out of protocol finality threshold?
-TODO: Points about PBFT, Tendermint, and rounds (and not knowing when to advance). Talk about how FFG may be able to remove the safety threshold.
+TODO: Points about PBFT, Tendermint, and rounds (and not knowing when to advance).
 
 
 ## Why is not having an "in-protocol" finality threshold useful?
@@ -192,8 +231,18 @@ For network overhead, CBC Casper is actually quite unique. We can dance around t
 
 # How does the CBC approach relate to sharding?
 
-Sharding is a proposed method for scaling blockchains. You can read an FAQ about it [here](https://github.com/ethereum/wiki/wiki/Sharding-FAQ).
+Sharding is a proposed method for scaling blockchains. You can read another great FAQ about it [here](https://github.com/ethereum/wiki/wiki/Sharding-FAQ).
 
-In general, this is a very active area of research. It's possible that a sharding approach will fit nicely into the CBC approach. At a high level, you can imagine that higher security shards constrain the forkchoice of lower security shards to specific blocks.
+Combining sharding and CBC Casper is a very active area of research. Currently, it seems as though sharding will fit nicely into the CBC approach. You can see the start of some research [here](https://twitter.com/VladZamfir/status/945358660187893761).
 
-Info is sparse, but you can read (a little bit) more [here](https://twitter.com/VladZamfir/status/945358660187893761).
+//TODO: Expand on this a lot more.
+
+
+
+## What other resources can I used to learn about CBC Casper?
+
+The following videos might be helpful in understanding CBC Casper in more depth. Please note that some of them might be outdated.
+
+- [CBC Casper / Sharding](https://www.youtube.com/watch?v=qDa4xjQq1RE)
+- [Casper the Friendly Ghost: a correct-by-construction Blockchain](https://youtu.be/Yo9o5nDTAAQ?t=5h43m33s)
+- [A Correct by Construction Asynchronous Casper Protocol](https://www.youtube.com/watch?v=4LhC-jDaI00)
