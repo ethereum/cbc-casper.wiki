@@ -67,7 +67,7 @@ There are two interesting aspects of the CBC Casper safety proof: first, it's ve
 Here is a very rough outline of the safety proof:
 
 1. Every validator maintains a set of message they have seen. This is called a "view" or "protocol state."
-2. From this protocol state, a validator can use an "estimator function" to make an estimate about the current value of the consensus. For example, in binary consensus, the estimator would return a "0" or "1". In blockchain consensus, the estimator would say "the canonical blockchain is made up of block 0xaf42b...".
+2. A validator can use an "estimator function" to make an estimate about the current value of the consensus, based on their current protocol state (or set of estimates they've seen). For example, in binary consensus, the estimator would return a "0" or "1". In blockchain consensus, the estimator would say "the canonical blockchain is made up of block 0xaf42b...".
 3. Now, we define "estimate safety". An estimate is safe in a protocol state if it will be the estimate for any future protocol state. For example in binary consensus, if a validator can say "My estimate is 1, and no matter what messages I receive from other validators in the future, my estimate will be 1", then the estimate "1" is safe.
 
 To complete the proof, we can show that making a decision on a safe estimate is consensus safe. That is, if validator 1 detects their estimate _e1_ is safe and validator 2 detects that their estimate _e2_ is safe, it must be that _e1_, _e2_ do not conflict with each other. For example, in binary consensus, it should be impossible for one validator to detect safety on "1" while another detects safety on "0."
@@ -92,7 +92,7 @@ Now that we are equipped with knowledge about what faulty validators actually lo
 
 Recall in the last step of the safety proof, when we said that two validators who both detected estimate safety had the same estimate, as we knew they shared a common future protocol state (that thus must have this estimate).
 
-However, we can handle faults in the safety proof by adding a condition that some set of messages is not a protocol state if there is greater than some number of faults. Thus, nodes are assured on making safe decisions (based on detecting estimate safety) if the common future of their views has less than some number of faults. If there are more than some number of faults, we cannot insure safety.
+However, we can handle faults in the safety proof by adding a condition that some set of messages is not a protocol state if there is greater than some number of faults. Thus, nodes are assured on making safe decisions (based on detecting estimate safety) if the common future of their views has less than some number of faults. If there are more than some number of faults in the union of their views, we cannot ensure safety.
 
 For more detail on the above (as it is quite vague), check out the [Casper TFG specification](https://github.com/ethereum/research/blob/master/papers/CasperTFG/CasperTFG.pdf).
 
@@ -147,9 +147,11 @@ To detect safety, we need to be able to say more than just "validators latest me
 
 Reasoning about the possible existence of these messages (and figuring out if there's any possibility they will change the validators' estimates) is exactly what the oracles described above do.
 
+They do this by taking advantage of an as-of-yet-unmentioned part of every CBC Casper consensus protocol. That is, whenever a validator makes a message, they include with it a commitment to the other messages they've seen from other validators. With this, it becomes possible for us to reason about what undelivered messages might be floating around the network.
+
 ## Safety with no timing assumptions...is there a name for that?
 
-Yep! A consensus protocol that is a safe with no timing assumptions can be called an asynchronously safe consensus protocol. Asynchronous means we make no assumptions about how long it takes messages to deliver, while a synchrony assumption means there is some assumption about the maximum amount of time it will take a message to be delivered.
+A consensus protocol that is safe with no timing assumptions is called an asynchronously safe consensus protocol. Asynchronous means we make no assumptions about how long it takes messages to deliver, while a synchrony assumption means we assume there is a maximum time it will take a message to be delivered.
 
 All protocols derived using the CBC approach are asynchronously safe consensus protocols.
 
