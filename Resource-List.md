@@ -22,7 +22,7 @@ Walks through the CBC Casper safety proof. If you're not sure what a safety proo
 Casper The Friendly Ghost is the blockchain version of CBC Casper. This video provides a comprehensive overview of the specification for the blockchain protocol, as well as some nice visualizations of a blockchain being built!
 
 
-##### [CBC Casper FAQ](CBC-Casper-FAQ.md) (20 min read)
+##### [CBC Casper FAQ](https://github.com/ethereum/cbc-casper/wiki/FAQ) (20 min read)
 Provides an answer to many of the common questions about CBC Casper. If you have questions that aren't answered, feel free to ask them [here](https://gitter.im/cbc-casper/Lobby)!
 
 
