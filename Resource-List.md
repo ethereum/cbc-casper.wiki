@@ -14,7 +14,7 @@ Great starting points for understanding the problem of consensus, Casper termino
 This CBC Casper protocol, unsurprisingly, has nodes agree on a single bit (either 0 or 1). This video provides an introduction to the [problem of consensus](https://github.com/ethereum/cbc-casper/wiki/CBC-Casper-FAQ#what-is-a-consensus-protocol), a lot of terminology, and the most basic CBC Casper protocol there is!
 
 
-#### CBC Casper Safety Proof: [Part 1](https://www.youtube.com/watch?v=6boQSQ7IuNY) and [part 2](https://www.youtube.com/watch?v=o6-XwnnHT8U) (40 min video)
+#### CBC Casper Safety Proof: [Part 1](https://www.youtube.com/watch?v=6boQSQ7IuNY) and [Part 2](https://www.youtube.com/watch?v=o6-XwnnHT8U) (40 min video)
 Walks through the CBC Casper safety proof. If you're not sure what a safety proof is, or you want to walk through the proof again, see [here](https://github.com/ethereum/cbc-casper/wiki/FAQ#how-do-estimates-and-decisions-relate-to-the-cbc-casper-consensus-safety-proof-also-whats-a-consensus-safety-proof).
 
 
