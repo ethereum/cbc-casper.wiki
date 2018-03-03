@@ -2,7 +2,7 @@
 
 The following resources contain a fairly comprehensive overview of the talks, papers, blog posts, and tweets that are most relevant to understanding CBC Casper.
 
-Note that the research has been in a constant state of evolution for the past 3 or so years. As such, some of the information in the videos, papers, etc, can be outdated. That being said, each category is organized with relevance in mind, with the most introductory resources (hopefully) towards the top.
+Note that the research has been in a constant state of evolution for the past 3 or so years. As such, some of the information in the videos, papers, etc, might be outdated. That being said, each category is organized with relevance in mind, with the most introductory resources (hopefully) towards the top.
 
 P.S. If you have a resource that you think would be helpful that isn't already on the list, let us know about it [here](https://gitter.im/cbc-casper/Lobby). Thanks!
 
@@ -11,11 +11,11 @@ P.S. If you have a resource that you think would be helpful that isn't already o
 Great starting points for understanding the problem of consensus, Casper terminology, and the structure of CBC Casper protocols!
 
 #### [Casper the Friendly Binary Consensus Protocol](https://www.youtube.com/watch?v=4LhC-jDaI00) (21 min video)
-This branch of CBC Casper, unsurprisingly, has nodes agree on a single bit (either 0 or 1). This video provides an introduction the [problem of consensus](https://github.com/ethereum/cbc-casper/wiki/CBC-Casper-FAQ#what-is-a-consensus-protocol), a lot of terminology, and the most basic CBC Casper protocol there is!
+This CBC Casper protocol, unsurprisingly, has nodes agree on a single bit (either 0 or 1). This video provides an introduction to the [problem of consensus](https://github.com/ethereum/cbc-casper/wiki/CBC-Casper-FAQ#what-is-a-consensus-protocol), a lot of terminology, and the most basic CBC Casper protocol there is!
 
 
-#### CBC Casper Safety Proof: Parts [1](https://www.youtube.com/watch?v=6boQSQ7IuNY) and [2](https://www.youtube.com/watch?v=o6-XwnnHT8U) (40 min video)
-Walks through the CBC Casper safety proof. If you're not sure what a safety proof is, or you want to walk through the proof again, see  [here](https://github.com/ethereum/cbc-casper/wiki/CBC-Casper-FAQ#how-do-estimates-and-decisions-relate-to-the-cbc-casper-consensus-safety-proof-also-whats-a-consensus-safety-proof).
+#### CBC Casper Safety Proof: [Part 1](https://www.youtube.com/watch?v=6boQSQ7IuNY) and [Part 2](https://www.youtube.com/watch?v=o6-XwnnHT8U) (40 min video)
+Walks through the CBC Casper safety proof. If you're not sure what a safety proof is, or you want to walk through the proof again, see [here](https://github.com/ethereum/cbc-casper/wiki/FAQ#how-do-estimates-and-decisions-relate-to-the-cbc-casper-consensus-safety-proof-also-whats-a-consensus-safety-proof).
 
 
 #### [Casper the Friendly Ghost Overview and Specification](https://www.youtube.com/watch?v=z3sY8zZRPtw) (26 min video)
@@ -44,4 +44,4 @@ Much-more rigorous specifications of the CBC Casper framework and protocols!
 Provides the formal safety proof that all CBC Casper protocols share, as well as uses parts of proof to provide insight into the problem of consensus.
 
 #### [Casper the Friendly Ghost: A Correct-by-Construction Blockchain Consensus Protocol](https://github.com/ethereum/research/blob/master/papers/CasperTFG/CasperTFG.pdf) (X min read)
-Uses the above safety proof to create two protocols: one for coming to consensus on a bit, and the other form coming to consensus on a blockchain. Contains formal specifications for all the intricate details of the protocols, the forkchoice, and a safety oracle!
+Uses the above safety proof to create two protocols: one for coming to consensus on a bit, and the other for coming to consensus on a blockchain. Contains formal specifications for all the intricate details of the protocols, the forkchoice, and a safety oracle!

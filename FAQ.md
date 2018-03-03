@@ -1,22 +1,22 @@
 # CBC Casper FAQ
 ## What is correct-by-construction (CBC) Casper?
-CBC Casper is a method for "deriving" [consensus protocols](https://en.wikipedia.org/wiki/Consensus_(computer_science)). Using this method, a family of protocols have been created that enjoys a variety of benefits over traditional consensus protocols. These benefits include:
+CBC Casper is a method for "deriving" [consensus protocols](https://en.wikipedia.org/wiki/Consensus_(computer_science)). Using this method, a family of protocols has been created that enjoys a variety of benefits over traditional consensus protocols. These benefits include:
 
 1. A relatively simple [consensus safety proof](https://github.com/ethereum/research/blob/master/papers/cbc-consensus/AbstractCBC.pdf)!
 2. The absence of an "in-protocol" finality threshold.
-3. The ability to trade off latency to finality with number of validators, rather than just network overhead.
-4. Theoretically optimal network overhead in the certain cases.
+3. The ability to trade off "latency to finality" with number of validators, rather than just network overhead.
+4. Theoretically optimal network overhead in certain cases.
 
 We will explore these benefits (and tradeoffs) throughout the rest of this FAQ!
 
 ## What is a "consensus protocol"?
 Imagine you are the owner of ten computers, and you want these computers to agree on a random number between 1 and 100. The computers aren't very reliable, so you want to make sure that if some act unexpectedly (or totally crash) the remaining computers will still be able to agree on a value.
 
-How can you make sure that all non-faulty computers will agree on the same value? This is the fundamental problem of consensus - or getting independent nodes to decide on the same "output."
+How can you make sure that all non-faulty computers will agree on the same value? This is the fundamental problem of consensus - getting independent nodes to decide on the same "output."
 
 To be considered interesting, a consensus protocol must satisfy a variety of properties. For example, we can't just hardcode every single computer to pick the number "1" (that's too simple), so we only consider non-trivial protocols where nodes must communicate in order to coordinate their choice.
 
-Furthermore, we want to make sure that any two nodes who decide on a number will decide on the same number (e.g. it's no good if one computer decides "11" and another decides "12"). We call any consensus protocol that satisfies this "safe." That is, a consensus protocol is “safe” (in some context) if it is impossible for two (protocol-following) nodes to make different decisions (in said context).
+Furthermore, we want to make sure that any two nodes that decide on a number will decide on the same number (e.g. it's no good if one computer decides "11" and another decides "12"). We call any consensus protocol that satisfies this "safe." That is, a consensus protocol is “safe” (in some context) if it is impossible for two (protocol-following) nodes to make different decisions (in said context).
 
 This definition is littered with the word “context” because consensus protocols may fail to be safe in the context of unpredictable network message delays and nodes crashing or misbehaving. For example, if all but one of your computers fail, it may be impossible for this lonely computer to decide on a number :(.
 
