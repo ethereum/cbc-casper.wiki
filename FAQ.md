@@ -1,22 +1,22 @@
 # CBC Casper FAQ
 ## What is correct-by-construction (CBC) Casper?
-CBC Casper is a method for "deriving" [consensus protocols](https://en.wikipedia.org/wiki/Consensus_(computer_science)). Using this method, a family of protocols has been created that enjoys a variety of benefits over traditional consensus protocols. These benefits include:
+CBC Casper is a method for "deriving" [consensus protocols](https://en.wikipedia.org/wiki/Consensus_(computer_science)). Using this method, a family of protocols have been created that enjoys a variety of benefits over traditional consensus protocols. These benefits include:
 
 1. A relatively simple [consensus safety proof](https://github.com/ethereum/research/blob/master/papers/cbc-consensus/AbstractCBC.pdf)!
 2. The absence of an "in-protocol" finality threshold.
-3. The ability to trade off "latency to finality" with number of validators, rather than just network overhead.
-4. Theoretically optimal network overhead in certain cases.
+3. The ability to trade off latency to finality with number of validators, rather than just network overhead.
+4. Theoretically optimal network overhead in the certain cases.
 
 We will explore these benefits (and tradeoffs) throughout the rest of this FAQ!
 
 ## What is a "consensus protocol"?
 Imagine you are the owner of ten computers, and you want these computers to agree on a random number between 1 and 100. The computers aren't very reliable, so you want to make sure that if some act unexpectedly (or totally crash) the remaining computers will still be able to agree on a value.
 
-How can you make sure that all non-faulty computers will agree on the same value? This is the fundamental problem of consensus - getting independent nodes to decide on the same "output."
+How can you make sure that all non-faulty computers will agree on the same value? This is the fundamental problem of consensus - or getting independent nodes to decide on the same "output."
 
 To be considered interesting, a consensus protocol must satisfy a variety of properties. For example, we can't just hardcode every single computer to pick the number "1" (that's too simple), so we only consider non-trivial protocols where nodes must communicate in order to coordinate their choice.
 
-Furthermore, we want to make sure that any two nodes that decide on a number will decide on the same number (e.g. it's no good if one computer decides "11" and another decides "12"). We call any consensus protocol that satisfies this "safe." That is, a consensus protocol is “safe” (in some context) if it is impossible for two (protocol-following) nodes to make different decisions (in said context).
+Furthermore, we want to make sure that any two nodes who decide on a number will decide on the same number (e.g. it's no good if one computer decides "11" and another decides "12"). We call any consensus protocol that satisfies this "safe." That is, a consensus protocol is “safe” (in some context) if it is impossible for two (protocol-following) nodes to make different decisions (in said context).
 
 This definition is littered with the word “context” because consensus protocols may fail to be safe in the context of unpredictable network message delays and nodes crashing or misbehaving. For example, if all but one of your computers fail, it may be impossible for this lonely computer to decide on a number :(.
 
@@ -140,7 +140,11 @@ From there, it uses the same process as above to detect if the estimate is safe 
 
 ------
 
-There are many other designs for oracles that may/will exist in the future that should be explored. If you're interested in thinking about safety oracles (and maybe designing/implementing some), you can join the conversation [here](https://github.com/ethereum/cbc-casper/issues/134).
+There are many other designs for oracles that may/will exist in the future that should be explored, exploring different points of the efficiency/lower-bound tradeoff curve.
+
+Some criteria must be preserved across safety oracles; for example, if a safety oracle can recognizing an estimate is safe in some view, it should clearly be able to recognize these estimates are safe in future views.
+
+If you're interested in thinking about safety oracles (and maybe designing/implementing some), you can join the conversation [here](https://github.com/ethereum/cbc-casper/issues/134).
 
 ## Isn't it easy to recognize some trivial cases where an estimate is safety? For example, if all of the validators have the same estimate, can we safely decide on that estimate?
 Surprisingly, no. It's worth talking about this because it's actually fairly unintuitive.
@@ -157,49 +161,78 @@ A consensus protocol that is safe with no timing assumptions is called an asynch
 
 All protocols derived using the CBC approach are asynchronously safe consensus protocols.
 
-
-# NOTE: The FAQ is unfinished beneath this point. Venture forth at your own risk :)
-
-
 ## What is liveness?
 
 All CBC Casper consensus protocols are derived to satisfy the above consensus safety proof, and thus different protocol-following nodes will not make conflicting decisions in some context.
 
 However, having a safe consensus protocol isn't enough for our protocol to be useful. For example, we can trivially create a safe consensus protocol by saying "no nodes are allowed to make decisions ever." It's clearly impossible for them to make conflicting decisions in this case.
 
+We must further show that CBC Casper consensus protocols will be useful, in the sense that they will actually produce decisions on values. We'll simplify a bit and call this liveness.
 
+// TODO: talk about plausible liveness??? can't get stuck???
 
-However, having a safe consensus protocol isn't enough for the protocol to be useful. For example, we can trivially make a protocol where nodes can't decide on conflicting values by saying "no one is ever allowed to make any decisions ever."
-
-Thus, to show that CBC Casper protocols can be useful, we also have to show that
-
-//TODO
+There's still [some work to do]() as far as specifying/measures/proofs of liveness.
 
 ## How does Casper TFG relate to other Proof of Stake protocols that exist today?
 
-The two criteria we will use to segment existing PoS consensus protocols for public blockchains into different classes are: asynchronous safety and deposits/slashing conditions.
+For the purpose of this comparison, we will split all existing PoS consensus protocols into two groups: those with deposits and slashing and asynchronous safety, and everything else.
 
-In general, the argument for asynchronous safety is fairly straight forward; public blockchains  As such, the authors of the FAQ believe that consensus protocols that make timing assumptions on anything other than the order of, say, weeks, are inappropriate for public blockchains.
+All Casper protocols (FFG, TFG) satisfy this condition, as well as other protocols such as Tendermint. Many other protocols (such as early-day PoS algorithms and current DPoS protocols) do not satisfy these conditions.
 
-1. why we use asynchronous safety
-2. why we need deposits/slashing conditions
-3. the first class is those without asynchronous safety and deposits/slashing conditions
-4. then we have casper, tendermint etc.
+The arguments for deposits and slashing conditions are fairly straight forward: without these, we have to make significantly more assumptions about the coin-holders/validators for the protocols we make to be safe. As a side note, if you're unsure what slashing conditions are, see [here](https://github.com/ethereum/wiki/wiki/Proof-of-Stake-FAQ#that-shows-how-chain-based-algorithms-solve-nothing-at-stake-now-how-do-bft-style-proof-of-stake-algorithms-work).
 
-## What is the Tradeoff Triangle?
+Furthermore, having access to validator deposits give us significantly more control over the participants in the protocol...
 
-1. something that helps us further classify these protocols...
-2. explore and define the three tradeoffs
-3. talk about FFG in this context
-4. talk about how CBC can dance around in this triangle.
+The argument for asynchronous safety also follows the same logic: it's a much weaker assumption to make than "all messages will be delivered within some bound," and as such is better suited to the extremly adversarial public blockchain world. Making a timing assumption that's shorter than the order of, say, weeks, can be a danger for public blockchains.
+
+Within the category of the protocols that have deposits, slashing, and asynchronous safety, further differences can be noted, of course. For a treatment of the subject, check out this [Tendermint blog post](https://blog.cosmos.network/consensus-compare-casper-vs-tendermint-6df154ad56ae).
+
+## What is the tradeoff triangle?
+
+Another way of classifying different fault tolerance consensus protocols is through the context of a "tradeoff triangle."
+
+![Fault Tolerance Consensus Protocol Tradeoff Triangle](https://raw.githubusercontent.com/wiki/ethereum/cbc-casper/graphics/Tradeoff-Triangle.jpg)
+
+Essentially, all fault tolerance consensus protocols are forced to make tradeoffs, between the number of nodes that come to consensus, the communication overhead of the consensus protocol (on a per block or decision or second basis), and how long it takes for finality to be reached. To understand the triangle more fully, we can explore some consensus protocols on where they exist in within the triangle.
+
+Consensus protocols that only create finalized blocks have low latency and parameterizations in the purple area in the picture below.
+
+![Always Finalized](https://raw.githubusercontent.com/wiki/ethereum/cbc-casper/graphics/Always-Final.jpg)
+
+Note that their their overheads for any different node counts may vary. Some examples of these protocols include [Tendermint](https://tendermint.com/static/docs/tendermint.pdf), [Honey Badger](https://eprint.iacr.org/2016/199), [Dfinity](https://dfinity.org/pdf-viewer/pdfs/viewer?file=../library/dfinity-consensus.pdf), and [PBFT](http://pmg.csail.mit.edu/papers/osdi99.pdf).
+
+Traditional blockchain protocols, on the other hand, have no finality, but can have an arbitrarily high number of consensus-forming nodes with the same incredibly low protocol overhead. They exist in the purple dot on the below graphic (because they lack finality):
+
+![No Final](https://raw.githubusercontent.com/wiki/ethereum/cbc-casper/graphics/No-Final.jpg)
+
+Examples of these protocols include Nakamoto Consensus, PPC, NXT, Snow White, Ouroboros and many other PoS protocols.
+
+The question remains: where does CBC Casper exist in this triangle? It can't avoid making the tradeoff (no one can), but, perhaps it can exist with a parametrization in the middle of the tradeoff triangle with a reasonably low latency to finality, reasonably large number of validators, and reasonably low overhead.
+
+Notably, in the case of maximally low overhead for any number of validators, the latency to finality is finite (though unbounded), unlike in Nakamoto consensus or most proof-of-stake protocols, which have no finality (or, if you like, infinite latency to finality).
+
+To talk about Casper FFG, we should be clear about whether the overhead's basis is per underlying PoW block (in which case its parameterizations can explore the tradeoff fully), or per decision (in which case it's like PBFT and is stuck to one side of the triangle).
+
+If you want more reading about the tradeoff triangle, see a great post from Vitalik on the issue [here](https://medium.com/@VitalikButerin/parametrizing-casper-the-decentralization-finality-time-overhead-tradeoff-3f2011672735), or Vlad's original twitter thread [here](https://twitter.com/VladZamfir/status/942271978798534657).
+
 
 ## What is an "in-protocol" finality threshold?
 
-//TODO
+Traditional consensus protocols explicitly tolerate up to `f` faults, where `f` is some number of the `n` nodes that are coming to consensus. That is, if more than `f` nodes are faulty in some way, then the consensus protocols may cease to give any guarantees to nodes coming to decisions, and two nodes may decide on different outputs.
+
+Thus, as for the safety proof of the algorithm relies on less than `f` nodes failing, we can say that if about some number of nodes have "reached consensus" on some output, such that less than `f` nodes no longer have the ability to change the output of this agreement, then we can make a decision. We call this an "in-protocol" finality threshold threshold (where `f` is an in-protocol fault tolerance threshold).
+
+You may hear these referred to by "____ can tolerate up to 1/3 of validators, by weight, being faulty." This assumption of at most 1/3 of validators being faulty is an in-protocol fault tolerance threshold.
+
+CBC Casper is unique as it does not need an in-protocol fault tolerance threshold. That is, different nodes can decide different values for the amount of faults that they are willing to tolerate. TODO: reword.
+
+We will explore the benefits of an out-of-protocol fault tolerance threshold in a later question.
 
 
 ## Why is the usual finality threshold 1/3?
-As we explore above, we need two things to be true. First, we don't want validators that are following the protocol to make different decisions (safety), and we don't want them to never be able to make a decision (liveness).
+Many protocols use 1/3 as the maximum number of faults they can tolerate, and it's reasonable to wonder why this is the value. The reasoning is that it essentially makes the best possible tradeoff as far as safety and liveness go.
+
+First, we don't want validators that are following the protocol to make different decisions (safety), and we don't want them to never be able to make a decision (liveness).
 
 Now, let's say we have `n` total nodes who are trying to reach consensus. Let's say that there are `f` byzantine nodes, which means there are `n - f` non faulty nodes. Finally, we say that at least `t` nodes must agree for there to be a decision.
 
@@ -214,11 +247,15 @@ Thus, we can combine our two constraints: `n - f >= t`, and `(n - f) / 2 + f < t
 
 `n/3 > f`
 
-Thus, we know that we can tolerate at most less than `n / 3` faults. A more rigorous proof can be found here: where?
+Thus, we know that we can tolerate at most less than `n / 3` faults. A more rigorous proof can be found [here]().
 
+# NOTE: The FAQ is unfinished beneath here :D
 
 ## Why can't other consensus protocols have a out of protocol finality threshold?
-TODO: Points about PBFT, Tendermint, and rounds (and not knowing when to advance).
+
+Essentially, most consensus protocols with this (PBFT, Tendermint, Casper FFG) have a build in concept of "rounds" or "epochs."
+
+TODO: Expand on what makes it hard to remove the fault tolerance threshold from the protocol. Maybe give an example of trying to do it in Tendermint, and show where it fails.
 
 
 ## Why is not having an "in-protocol" finality threshold useful?
