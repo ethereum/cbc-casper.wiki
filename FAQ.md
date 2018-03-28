@@ -216,80 +216,74 @@ To talk about Casper FFG, we should be clear about whether the overhead's basis 
 If you want more reading about the tradeoff triangle, see a great post from Vitalik on the issue [here](https://medium.com/@VitalikButerin/parametrizing-casper-the-decentralization-finality-time-overhead-tradeoff-3f2011672735), or Vlad's original twitter thread [here](https://twitter.com/VladZamfir/status/942271978798534657).
 
 
-## What is an "in-protocol" finality threshold?
+## What is an "in-protocol" fault tolerance threshold?
 
 Traditional consensus protocols explicitly tolerate up to `f` faults, where `f` is some number of the `n` nodes that are coming to consensus. That is, if more than `f` nodes are faulty in some way, then the consensus protocols may cease to give any guarantees to nodes coming to decisions, and two nodes may decide on different outputs.
 
-Thus, as for the safety proof of the algorithm relies on less than `f` nodes failing, we can say that if about some number of nodes have "reached consensus" on some output, such that less than `f` nodes no longer have the ability to change the output of this agreement, then we can make a decision. We call this an "in-protocol" finality threshold threshold (where `f` is an in-protocol fault tolerance threshold).
+The safety proof of these protocols relies on each node tolerating at most  `f` nodes failing. This is a in-protocol fault tolerance threshold, as the all nodes must have the same value for `f`.
 
-You may hear these referred to by "____ can tolerate up to 1/3 of validators, by weight, being faulty." This assumption of at most 1/3 of validators being faulty is an in-protocol fault tolerance threshold.
+You may hear this referred to by "____ can tolerate up to 1/3 of validators, by weight, being faulty." This assumption of at most 1/3 of validators being faulty is an in-protocol fault tolerance threshold.
 
 CBC Casper is unique as it does not need an in-protocol fault tolerance threshold. That is, different nodes can decide different values for the amount of faults that they are willing to tolerate. TODO: reword.
 
 We will explore the benefits of an out-of-protocol fault tolerance threshold in a later question.
 
 
-## Why is the usual finality threshold 1/3?
-Many protocols use 1/3 as the maximum number of faults they can tolerate, and it's reasonable to wonder why this is the value. The reasoning is that it essentially makes the best possible tradeoff as far as safety and liveness go.
+## Why is 1/3 used as the in-protocol fault tolerance threshold?
+Many protocols use 1/3 as the maximum number of faults they can tolerate, and it's reasonable to wonder why this is the value. Essentially, this number walks the line between tolerating safety and liveness faults.
 
-First, we don't want validators that are following the protocol to make different decisions (safety), and we don't want them to never be able to make a decision (liveness).
+For safety reasons, we don't want validators that are following the protocol to make different decisions. For liveness, want them to be able to make a decision.
 
-Now, let's say we have `n` total nodes who are trying to reach consensus. Let's say that there are `f` byzantine nodes, which means there are `n - f` non faulty nodes. Finally, we say that at least `t` nodes must agree for there to be a decision.
+Now, let's say we have `n` total nodes who are trying to reach consensus, of which there are `f` byzantine nodes. Finally, we say that at least `t` nodes must "agree" for there to be a decision.
 
-First, let us consider safety. Let's say that the `n - f` nodes are split into two equally sized groups of `(n - f) / 2`. Because the `f` nodes may act arbitrarily and tell each equal sized group different things, we want to make sure that `(n - f) / 2 + f` nodes isn't enough to make a decision. If it is, the two equal sized groups could decide different things, and we would have a safety failure. Thus, `(n - f) / 2 + f < t`.
+First, let us consider safety. Let's say that the `n - f` nodes are split into two equally sized groups of `(n - f) / 2`. Because the `f` nodes may act arbitrarily and tell each equal sized group different things, we want to make sure that `(n - f) / 2 + f` nodes isn't enough to make a decision. If it is, the two equal sized groups could decide different things, and we would have a safety failure. Thus, we know `t > (n - f) / 2 + f`.
 
+Now, let us consider liveness. We want to make sure that the `n - f` nodes can come to consensus, else the faulty `f` nodes going offline could stop the rest of the nodes from coming to consensus. Thus, we know `n - f >= t`.
 
-Now, let us consider liveness. We want to make sure that the `n - f` nodes can continue to make progress in the case that the `f` faulty nodes totally go offline. Thus, we know that as `t` nodes must be in agreement to reach consensus, `n - f >= t`.
-
-Thus, we can combine our two constraints: `n - f >= t`, and `(n - f) / 2 + f < t`:
-
-`n - f > (n - f) / 2 + f`
-
-`n/3 > f`
-
-Thus, we know that we can tolerate at most less than `n / 3` faults. A more rigorous proof can be found [here]().
+We can combine the constraint `n - f >= t` and `t > (n - f) / 2 + f`, to that get `n - f > (n - f) / 2 + f`. With some basic algebra, we know `n/3 > f`. Thus, the our fault tolerance threshold is at most 1/3.
 
 # NOTE: The FAQ is unfinished beneath here :D
 
-## Why can't other consensus protocols have a out of protocol finality threshold?
+## Why can't other consensus protocols remove their in-protocol fault tolerance threshold?
 
-Essentially, most consensus protocols with this (PBFT, Tendermint, Casper FFG) have a build in concept of "rounds" or "epochs."
+We'll be brief here, but most consensus protocols we're discussing here (PBFT, Tendermint, Casper FFG) have a build in concept of "rounds" or "epochs." As such, they need the property that if some of the validators advance to the next round, all the validators need to advance with them, else the protocol can get stuck.
 
-TODO: Expand on what makes it hard to remove the fault tolerance threshold from the protocol. Maybe give an example of trying to do it in Tendermint, and show where it fails.
+The argument can be generalized to: nodes with the same set of consensus-relevant messages much have the same "estimate" on what they think consensus is, otherwise they may get stuck. So far, all proposed round-based protocols do not have this property.
 
+Because CBC Casper has no concepts of rounds, all derived CBC protocols have the property that no matter a nodes fault tolerance threshold, they will have the same estimate as nodes with the same set of consensus-relevant messages (assuming less than the number of faults in the common future of these nodes).
 
-## Why is not having an "in-protocol" finality threshold useful?
-When there is an in-protocol defined 1/3 safety threshold, this creates some easily found size for cartels for form around.
+As such, it is possible for CBC Casper to remove the fault tolerance threshold from the protocol entirely; nodes can choose the amount of other nodes that they will tolerate equivocating.
 
-For example, a cartel a little bigger than 2/3 has the ability to finalize any / all blocks while ignoring the other validators, and a cartel a little bigger than 1 / 3 has the ability to stop any / all blocks from being finalized.
+## What is the benefit of no in-protocol fault tolerance threshold?
+Here, we will briefly venture into "mechanism design for Casper protocols", specifically in the context of PoS protocols for public blockchains.
 
-Furthermore, let's consider the cartel that's a little bigger than 2/3 by weight. In this case, the addition of more validators does not contribute any extra safety (is this true?)
+Essentially, have an in-protocol defined fault tolerance threshold gives cartels an incentive to form around these points. For example, consider that if 2/3 of validators can finalize blocks with no input for the other validators, this creates two focal points for cartels to form: 1/3 + _e_, and 2/3 + _e_.
 
-TODO!
+The smaller cartel can stop any blocks from being finalized, and the larger cartel can finalize blocks without any input from the other validators (not at the same time, of course). In the case of public blockchains, as cartelization and centralization concerns should be the forefront of our minds, this is clearly a dangerous concern. As such, being able to remove the fault tolerance threshold from the protocol makes it harder for cartels to form, as there is no optimal place for them to form.
+
+You can read more about the goals of making Casper cartel resistant in this History of Casper posts, 1(https://blog.ethereum.org/2016/12/06/history-casper-chapter-1/), [2](https://blog.ethereum.org/2016/12/07/history-casper-chapter-2/), [3](https://medium.com/@Vlad_Zamfir/the-history-of-casper-chapter-3-70fefb1182fc), [4](https://medium.com/@Vlad_Zamfir/the-history-of-casper-chapter-4-3855638b5f0e), and [5](https://medium.com/@Vlad_Zamfir/the-history-of-casper-chapter-5-8652959cef58)
+
 
 ## Is CBC Casper efficient?
-When talking about efficiency (specifically for Casper TFG), there's two important efficiency considerations: validator overhead and network overhead.
+When talking about efficiency (specifically for Casper TFG), there are two major efficiency considerations: validator overhead and network overhead.
 
-For validators, there are two main sources of work: running the forkchoice and detecting safety. In both cases, there are efficiency optimizations we can make.
+For validator overhead, there are two important considerations: the forkchoice, and safety detection. In both cases, there are some clever optimizations we can make to minimize the amount of work validators have to do.
 
-The optimizations to the forkchoice are fairly straight forward. As the forkchoice follows the Greedy Heaviest Observed Subtree Rule, you can imagine we can take some graph G that represents the blocks and reduce it to some graph G', where G' is a graph with the minimal number of nodes that are needed for the forkchoice to run.
+The optimizations to the forkchoice are fairly straight forward. As the forkchoice follows the Greedy Heaviest Observed Subtree Rule, you can imagine we can take some graph G that represents the blocks and reduce it to some graph G', where G' is a graph with the minimal number of nodes that are needed for the forkchoice to run and return the same output.
 
-For example, let's imagine we have a super simple graph G, with blocks A, B, and C, where A <- B <- C. Let's call A the genesis block. In this case, it's clear that determing the forkhoice is pretty easy: the intermediate node B isn't really needed - and so we could remove it in graph G'.
+For example, let's imagine we have blocks A, B, and C, where A <- B <- C (A is the parent of B, B is parent of C, A is the genesis). In this case, it's clear that determining the forkhoice is pretty easy: the intermediate node B isn't really needed - and so we could remove it in the reduced graph that the forkchoice runs on.
 
+The safety oracle optimizations are described in the questions about safety oracles above. In general, safety oracles can be make more efficient by making them a lower bound as well as cacheing.
 
-The safety oracle optimizations are described in more detail above. In general, safety oracles can be make more efficient by making them a lower bound. (NOTE: interesting tradeoff of forkchoice and safety. Something that's bad at reognzing safety makes the forkchoice work harder.)
+If you're interesting in specifying and/or implementing on either of the above optimizations, please [reach out](https://gitter.im/cbc-casper/Lobby)!
 
-For network overhead, CBC Casper is actually quite unique. We can dance around the triangle: TODO: Add the tradeoff triangle!
-2. More efficient safety oracles
+For network overhead, see the above section discussing the tradeoff triangle. TL;DR: Casper TFG has the ability to tradeoff time to finality, number of validators, and network overhead in any direction it wishes!
 
 # How does the CBC approach relate to sharding?
 
-Sharding is a proposed method for scaling blockchains. You can read another great FAQ about it [here](https://github.com/ethereum/wiki/wiki/Sharding-FAQ).
+Sharding is a proposed method for scaling blockchains. You can read another great FAQ about it [here](https://github.com/ethereum/wiki/wiki/Sharding-FAQ). Sharding fits nicely into the CBC approach, as one of the data structures we can replicate is a sharded blockchain!
 
-Combining sharding and CBC Casper is a very active area of research. Currently, it seems as though sharding will fit nicely into the CBC approach. You can see the start of some research [here](https://twitter.com/VladZamfir/status/945358660187893761).
-
-//TODO: Expand on this a lot more.
-
+You can see the start of some research [here](https://twitter.com/VladZamfir/status/945358660187893761). There's also a good talk on CBC Casper sharding, linked in the resource list below. 
 
 
 ## What other resources can I used to learn about CBC Casper?
