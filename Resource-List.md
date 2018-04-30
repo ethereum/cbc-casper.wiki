@@ -45,3 +45,14 @@ Provides the formal safety proof that all CBC Casper protocols share, as well as
 
 #### [Casper the Friendly Ghost: A Correct-by-Construction Blockchain Consensus Protocol](https://github.com/ethereum/research/blob/master/papers/CasperTFG/CasperTFG.pdf) (X min read)
 Uses the above safety proof to create two protocols: one for coming to consensus on a bit, and the other for coming to consensus on a blockchain. Contains formal specifications for all the intricate details of the protocols, the forkchoice, and a safety oracle!
+
+
+## Miscellaneous
+Various resources that might be interesting and relevant to understanding CBC Casper, consensus in general, or other branches of Ethereum PoS research.
+
+#### [Ethereum Sharding: Overview and Finality](https://medium.com/@icebearhww/ethereum-sharding-and-finality-65248951f649) (9 min read)
+A great overview of Casper FFG and it's relationship to Ethereum's initial sharding plans, with some comparisons to CBC Casper as well.
+
+
+#### [Consensus Compare: Casper vs. Tendermint](https://blog.cosmos.network/consensus-compare-casper-vs-tendermint-6df154ad56ae) (16 min read)
+Comparison between Tendermint consensus and Casper, both FFG and CBC.
