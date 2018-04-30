@@ -2,10 +2,10 @@
 ## What is correct-by-construction (CBC) Casper?
 CBC Casper is a method for "deriving" [consensus protocols](https://en.wikipedia.org/wiki/Consensus_(computer_science)). Using this method, a family of protocols have been created that enjoys a variety of benefits over traditional consensus protocols. These benefits include:
 
-1. A relatively simple [consensus safety proof](https://github.com/ethereum/research/blob/master/papers/cbc-consensus/AbstractCBC.pdf)!
+- A relatively simple (and shared!) [consensus safety proof](https://github.com/ethereum/research/blob/master/papers/cbc-consensus/AbstractCBC.pdf)!
 2. The absence of an "in-protocol" finality threshold.
-3. The ability to trade off latency to finality with number of validators, rather than just network overhead.
-4. Theoretically optimal network overhead in the certain cases.
+3. The ability to make tradeoffs between number of nodes, network overhead, and latency to finality.
+4. Theoretically optimal network overhead (in the certain cases).
 
 We will explore these benefits (and tradeoffs) throughout the rest of this FAQ!
 
@@ -33,7 +33,7 @@ While CBC Casper research started as an exploration of Proof of Stake consensus 
 5. Casper the Friendly Concurrent Schedule Replication Protocol: agree on a concurrent schedule
 6. Casper the Friendly Sharded Blockchain: agree on a blockchain with multiple shards.
 
-Casper the Friendly GHOST (Casper TFG) is designed to be a Proof of Stake consensus protocol for a public blockchain, while the other consensus protocols listed above may be appropriate for other situations.
+Casper the Friendly GHOST (Casper TFG) can be parameterized as a Proof of Stake consensus protocol for a public blockchain, while the other consensus protocols listed above may be appropriate for other situations.
 
 ## Wait, what's Proof of Stake?
 In general, Proof of Stake (PoS) is a proposed replacement for [Proof of Work](https://en.bitcoin.it/wiki/Proof_of_work), the consensus algorithm that most public blockchains (Bitcoin, Ethereum) use today.
@@ -43,7 +43,7 @@ You can read a great FAQ about PoS [here](https://github.com/ethereum/wiki/wiki/
 ## How does Casper the Friendly GHOST (TFG) relate to other branches of Ethereum PoS research?
 The other main branch of Ethereum PoS research is Casper the Friendly Finality Gadget ([Casper FFG](https://ethresear.ch/t/casper-ffg-with-one-message-type-and-simpler-fork-choice-rule/103)). Both Casper TFG and Casper FFG are both PoS consensus protocols for public blockchains. However, the two protocols approach this in dramatically different ways.
 
-Casper FFG is designed as an overlay to an existing PoW blockchain (or any chain with some "block proposal mechanism"). There are _epochs_ of some specified length (currently, 50 blocks) during which validators "vote" on the chain that they believe to be the canonical one. When two consecutive epochs achieve >2/3 votes-by-weight, the first of these epochs is "finalized". This approach is heavily inspired by existing BFT consensus algorithms such as [PBFT](http://pmg.csail.mit.edu/papers/osdi99.pdf) and [Tendermint](https://tendermint.com/static/docs/tendermint.pdf), but FFG is simpler in that it only requires one message type (a vote). You can read more about Casper FFG [here](https://ethresear.ch/t/casper-ffg-with-one-message-type-and-simpler-fork-choice-rule/103/40).
+Casper FFG is designed as an overlay to an existing PoW blockchain (or any chain with some "block proposal mechanism"). There are _epochs_ of some specified length (currently, 50 blocks) during which validators "vote" on the chain that they believe to be the canonical one. When two consecutive epochs achieve >2/3 votes-by-weight, the first of these epochs is "finalized". This approach is inspired by existing BFT consensus algorithms such as [PBFT](http://pmg.csail.mit.edu/papers/osdi99.pdf) and [Tendermint](https://tendermint.com/static/docs/tendermint.pdf), but FFG is simpler in that it only requires one message type (a vote). You can read more about Casper FFG [here](https://ethresear.ch/t/casper-ffg-with-one-message-type-and-simpler-fork-choice-rule/103/40).
 
 Casper TFG is a much more dramatic overhaul to blockchain consensus and cannot be layered on top of an existing PoW chain. Fundamentally, it differs from FFG because the blocks themselves become the votes. Along with this, there is no concept of an epoch; validators make, send and receive blocks while detecting "finality" on blocks further back in the chain.
 
@@ -51,15 +51,15 @@ As a result of these differences, the finality gadget is much easier to implemen
 
 ## What is a decision? How do decisions relate to PoS consensus protocols?
 
-Let's return to our previous example with ten computers attempting to come to consensus on a number between 1 and 100. In traditional consensus literature, at the end of the consensus protocol's execution (and if things go well), protocol-following nodes decide on an output of the consensus algorithm. For examples, our ten computers could end the protocol with a decision on the value "76".
+Let's return to our previous example with ten computers attempting to come to consensus on a number between 1 and 100. In traditional consensus literature, at the end of the consensus protocol's execution (if things go well), protocol-following nodes decide on the output of the consensus algorithm. For example, our ten computers could end the protocol with a decision on the value "76".
 
-If you're coming from the current public blockchain world, the concept of a decision might seem strange to you. After all, for all PoW blockchains that exist today, explicit decisions like this aren't made; instead of permanently deciding that some block will be at some height, blocks become increasingly safe as new blocks are built on-top of them, but if some higher-weight chain is seen at any point in the future, this block may be reverted. Thus, instead of ever making explicit decisions about what the value of the consensus is, nodes in PoW land maintain an "estimate" of what they think the value of consensus is.
+If you're coming from the current public blockchain world, the concept of a decision might seem strange. After all, for all PoW blockchains that exist today, explicit decisions like this aren't made; instead of permanently deciding that some block will be at some height, blocks become increasingly safe as new blocks are built on-top of them, but if some higher-work chain is seen at any point in the future, this block may be reverted. Thus, instead of ever making explicit decisions about what the value of the consensus is, nodes in PoW-land maintain an "estimate" of what they think the value of consensus is that gets more sure over time.
 
-However, the PoS protocols we discuss here (both CBC Casper and Casper FFG) attempt to give nodes the ability to make decisions on blocks. Furthermore, these decisions are "safe", in that it is impossible for two protocol-following nodes to make conflicting decisions.
+However, the PoS protocols we discuss here (both CBC Casper and Casper FFG) attempt to give nodes the ability to make decisions on blocks. Furthermore, these decisions are "safe", in that it is impossible for two protocol-following nodes to make conflicting decisions in some contexts.
 
 ## Wait, making decisions on blocks? Are you talking about adding developer checkpoints?
 
-Nope! Casper PoS protocols give nodes the ability to make decisions on blocks all by themselves. No developer checkpoints are necessary!
+Nope! Casper PoS protocols give nodes the ability to make decisions on blocks just by looking at the messages they have seen from other nodes. No developer checkpoints are necessary!
 
 ## How do estimates and decisions relate to the CBC Casper consensus safety proof? Also, what's a consensus safety proof?
 A consensus safety proof, unsurprisingly, is what lets us call CBC Casper consensus protocols "safe." That is, it is a proof that protocol-following nodes will make the same correct decision (in some context).
@@ -67,6 +67,8 @@ A consensus safety proof, unsurprisingly, is what lets us call CBC Casper consen
 There are two interesting aspects of the CBC Casper safety proof: first, it's very simple (compared to something like [Paxos](https://lamport.azurewebsites.net/pubs/lamport-paxos.pdf)); second, this same proof is shared by every single protocol that is derived using the CBC Casper method. Here, we're going to work through the proof without any notation, but if you want a much-more-formal version, you can check out the [Abstract CBC Casper Paper](https://github.com/ethereum/research/blob/master/papers/cbc-consensus/AbstractCBC.pdf).
 
 Here is a very rough outline of the safety proof:
+
+# NOTE: This is the old version of the proof. Will be updating soon :D
 
 1. Every validator maintains a set of message they have seen. This is called a "view" or "protocol state."
 2. A validator can use an "estimator" to make an estimate about the current value of the consensus, based on their current protocol state (or set of estimates they've seen). For example, in binary consensus, the estimator would return a "0" or "1". In blockchain consensus, the estimator would say "the canonical blockchain is made up of block 0xaf42b...".
@@ -240,9 +242,7 @@ First, let us consider safety. Let's say that the `n - f` nodes are split into t
 
 Now, let us consider liveness. We want to make sure that the `n - f` nodes can come to consensus, else the faulty `f` nodes going offline could stop the rest of the nodes from coming to consensus. Thus, we know `n - f >= t`.
 
-We can combine the constraint `n - f >= t` and `t > (n - f) / 2 + f`, to that get `n - f > (n - f) / 2 + f`. With some basic algebra, we know `n/3 > f`. Thus, the our fault tolerance threshold is at most 1/3.
-
-# NOTE: The FAQ is unfinished beneath here :D
+We can combine the constraint `n - f >= t` and `t > (n - f) / 2 + f`, to that get `n - f > (n - f) / 2 + f`. With some basic algebra, we know `n/3 > f`. Thus, this is why 1/3 is used as the traditional fault tolerance threshold in many protocols.
 
 ## Why can't other consensus protocols remove their in-protocol fault tolerance threshold?
 
@@ -259,7 +259,7 @@ Here, we will briefly venture into "mechanism design for Casper protocols", spec
 
 Essentially, have an in-protocol defined fault tolerance threshold gives cartels an incentive to form around these points. For example, consider that if 2/3 of validators can finalize blocks with no input for the other validators, this creates two focal points for cartels to form: 1/3 + _e_, and 2/3 + _e_.
 
-The smaller cartel can stop any blocks from being finalized, and the larger cartel can finalize blocks without any input from the other validators (not at the same time, of course). In the case of public blockchains, as cartelization and centralization concerns should be the forefront of our minds, this is clearly a dangerous concern. As such, being able to remove the fault tolerance threshold from the protocol makes it harder for cartels to form, as there is no optimal place for them to form.
+The smaller cartel can stop any blocks from being finalized, and the larger cartel can finalize blocks without any input from the other validators (not at the same time, of course). In the case of public blockchains, as cartelization and centralization concerns should be the forefront of our minds, this is clearly a dangerous concern. As such, being able to remove the fault tolerance threshold from the protocols is beneficial as makes it harder for cartels to form and perform the above attacks.
 
 You can read more about the goals of making Casper cartel resistant in this History of Casper posts, 1(https://blog.ethereum.org/2016/12/06/history-casper-chapter-1/), [2](https://blog.ethereum.org/2016/12/07/history-casper-chapter-2/), [3](https://medium.com/@Vlad_Zamfir/the-history-of-casper-chapter-3-70fefb1182fc), [4](https://medium.com/@Vlad_Zamfir/the-history-of-casper-chapter-4-3855638b5f0e), and [5](https://medium.com/@Vlad_Zamfir/the-history-of-casper-chapter-5-8652959cef58)
 
@@ -283,7 +283,7 @@ For network overhead, see the above section discussing the tradeoff triangle. TL
 
 Sharding is a proposed method for scaling blockchains. You can read another great FAQ about it [here](https://github.com/ethereum/wiki/wiki/Sharding-FAQ). Sharding fits nicely into the CBC approach, as one of the data structures we can replicate is a sharded blockchain!
 
-You can see the start of some research [here](https://twitter.com/VladZamfir/status/945358660187893761). There's also a good talk on CBC Casper sharding, linked in the resource list below. 
+You can see the start of some research [here](https://twitter.com/VladZamfir/status/945358660187893761). There's also a good talk on CBC Casper sharding, linked in the resource list below.
 
 
 ## What other resources can I used to learn about CBC Casper?
