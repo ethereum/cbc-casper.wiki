@@ -1,6 +1,6 @@
 # CBC Casper Resource List
 
-The following resources contain a fairly comprehensive overview of the talks, papers, blog posts, and tweets that are most relevant to understanding CBC Casper.
+The following resources contain an overview of the talks, papers, blog posts, and tweets that are most relevant to understanding CBC Casper.
 
 Note that the research has been in a constant state of evolution for the past 3 or so years. As such, some of the information in the videos, papers, etc, might be outdated. That being said, each category is organized with relevance in mind, with the most introductory resources (hopefully) towards the top.
 
@@ -34,7 +34,8 @@ A video that gives an overview of the CBC approach and formal safety proof, as w
 #### [Initial Sharding Ideas Pictures](https://twitter.com/VladZamfir/status/945358660187893761) (1 tweet :D)
 A tweet with some nice visualizations of what a CBC Sharded blockchain might look like.
 
-#### More on sharding coming soon!
+#### [WIP Sharding Definitions](https://raw.githubusercontent.com/wiki/ethereum/cbc-casper/graphics/Always-Final.jpg)
+Definitions for specifying a sharding solution that allows for cross-shard atomic transactions based on "merge" blocks, which are blocks created on two different shards. A WIP :) !
 
 
 ## Specifications
