@@ -6,6 +6,18 @@ Note that the research has been in a constant state of evolution for the past 3 
 
 P.S. If you have a resource that you think would be helpful that isn't already on the list, let us know about it [here](https://gitter.im/cbc-casper/Lobby). Thanks!
 
+## Recent Presentations on Casper
+Here are the most recent presentations, so you can jump into the current bleeding-edge research.
+
+#### [EDCON Toronto Slides](https://docs.google.com/presentation/d/1aQhdfjTgmoD4Q_arTjcr9_07O4fDjnLCrzrB_Dn-mhI/edit?usp=sharing) (1 hr slides)
+Understand CBC Casper protocol states and their relationship to the safety proof as well as the FLP impossibility result.
+
+#### [RChain Developer's Conference Slides](https://docs.google.com/presentation/d/1I15PD5cV-OxL9I45B-cX6KTPwQJQu4BYgHfLwLthByg/edit?usp=sharing) (1 hr slides)
+A similar presentation to above, understand the safety proof and more about Casper protocol states.
+
+#### [ETHCC Slides](https://docs.google.com/presentation/d/1rK23UeddFVHRbJNHpPj6RvMc5KP0eCQOaczFgJGgQbs/edit?usp=sharing) (2 hr slides)
+A very-thorough introduction to both parts of the safety proof as well as specifications of specific Casper protocols
+
 
 ## Introductions to Casper
 Great starting points for understanding the problem of consensus, Casper terminology, and the structure of CBC Casper protocols!
