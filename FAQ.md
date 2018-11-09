@@ -1,53 +1,62 @@
 # CBC Casper FAQ
 ## What is correct-by-construction (CBC) Casper?
-CBC Casper is a method for "deriving" [consensus protocols](https://en.wikipedia.org/wiki/Consensus_(computer_science)). Using this method, a family of protocols have been created that enjoys a variety of benefits over traditional consensus protocols. These benefits include:
+CBC Casper is a family of [consensus protocols](https://en.wikipedia.org/wiki/Consensus_(computer_science)), as well as a technique for defining new consensus protocols. All protocols in the family promise a variety of benefits over traditional consensus protocols, including:
 
-- A relatively simple (and shared!) [consensus safety proof](https://github.com/ethereum/research/blob/master/papers/cbc-consensus/AbstractCBC.pdf)!
-2. The absence of an "in-protocol" finality threshold.
-3. The ability to make tradeoffs between number of nodes, network overhead, and latency to finality.
-4. Theoretically optimal network overhead (in the certain cases).
+- A simple (and shared!) [consensus safety proof](TODO: insert new paper here)!
+- Extreme flexibility in what is actually agreed upon, and how. TODO: make this working better.
+- The absence of an in-protocol finality threshold.
+- Theoretically optimal message overhead, in certain cases.
 
-We will explore these benefits (and tradeoffs) throughout the rest of this FAQ!
+We will explore these benefits, as well as the tradeoffs that come with them, throughout this FAQ.
 
 ## What is a "consensus protocol"?
-Imagine you are the owner of ten computers, and you want these computers to agree on a random number between 1 and 100. The computers aren't very reliable, so you want to make sure that if some act unexpectedly (or totally crash) the remaining computers will still be able to agree on a value.
 
-How can you make sure that all non-faulty computers will agree on the same value? This is the fundamental problem of consensus - or getting independent nodes to decide on the same "output."
+Imagine you're the owner of ten computers, and you want them to all agree on a random number between one and ten. However, these computers aren't always reliable, so you want to make sure that if some act unexpectedly (or totally crash) the remaining computers will still be able to agree on a value.
 
-To be considered interesting, a consensus protocol must satisfy a variety of properties. For example, we can't just hardcode every single computer to pick the number "1" (that's too simple), so we only consider non-trivial protocols where nodes must communicate in order to coordinate their choice.
+How can you make sure that all correctly functioning computers will be able to agree on a number? This is the problem of consensus. More generally, a consensus protocol is a process by which multiple nodes in a distributed network can come to agreement.
 
-Furthermore, we want to make sure that any two nodes who decide on a number will decide on the same number (e.g. it's no good if one computer decides "11" and another decides "12"). We call any consensus protocol that satisfies this "safe." That is, a consensus protocol is “safe” (in some context) if it is impossible for two (protocol-following) nodes to make different decisions (in said context).
+To be considered useful, consensus protocols must satisfy a few properties. The first, and most obvious, is that any correct consensus protocol should not lead to different node making different decisions. In the above example, we can't really claim to be reaching consensus if one node decides on 3 and a different node decides on 6 - clearly these nodes have not agreed on much at all! Throughout this FAQ, we refer to this property as "safety."
 
-This definition is littered with the word “context” because consensus protocols may fail to be safe in the context of unpredictable network message delays and nodes crashing or misbehaving. For example, if all but one of your computers fail, it may be impossible for this lonely computer to decide on a number :(.
+Furthermore, for a consensus protocol to be useful, it actually must lead to nodes making decisions! To again reference our example, if no node ever decided on a number, we would trivially satisfy the safety property. However, this clearly wouldn't be a very useful protocol. We call the property that nodes eventually make a decision "liveness."
 
-Note that the "output" of a consensus protocol is not limited to a single number. It could be a bit, a number, or even an ordered set of transactions or logs, which hopefully helps you understand why we are interested in these protocols in the first place.
+## Why is consensus hard?
+At a first glance, it may seem trivial to have nodes come to consensus: in our above example, we could have all 10 nodes vote on a number and then just decide on whichever number has the most votes.
+
+However, remember that the nodes are in a distributed network, and so they might see the votes in a different order, or not receive some of them. Also, what happens if some nodes crash - or start acting malicious and sending multiple votes?
+
+Consensus is hard for these exact reasons: networks are not always reliable, nodes sometimes crash, and others sometimes are malicious. Consensus protocols must attempt to maintain both safety and liveness even when some of these things go wrong!
+
+## What are nodes coming to consensus on?
+In our (boring) example, 10 nodes are coming to consensus on number between one and ten. More generally, nodes can come to consensus on whatever many more interesting things!
+
+The standard presentation of consensus, and the most simple, is on a bit: nodes decide on either a 0 or a 1. As we've stated before, nodes could also come to consensus on a number. As a more interesting example, you might imagine nodes coming to consensus on an ordered list of transactions. If you're interested in blockchains, you could imagine nodes coming to consensus on a blockchain!
+
+As you will see throughout this FAQ, CBC Casper gives protocol designers a tremendous amount of flexibility to decide this exact question. We can create protocols in the CBC Casper family that come to consensus on all the above (and much more) with very little work!
 
 ## Hold up. Isn't CBC Casper just a Proof of Stake (PoS) consensus protocol for a blockchain?
 
-While CBC Casper research started as an exploration of Proof of Stake consensus protocols for public blockchains, it has evolved into a more general branch of research. Currently, there are a six consensus protocols that exist in the CBC family:
-
-1. Casper the Friendly Binary Consensus Protocol: agree on _0_ or _1_
-2. Casper the Friendly Ordinal Consensus Protocol: agree on an integer
-3. Casper the Friendly List Ordering Protocol: agree on the ordering of a list
-4. Casper the Friendly GHOST Protocol: agree on a blockchain
-5. Casper the Friendly Concurrent Schedule Replication Protocol: agree on a concurrent schedule
-6. Casper the Friendly Sharded Blockchain: agree on a blockchain with multiple shards.
-
-Casper the Friendly GHOST (Casper TFG) can be parameterized as a Proof of Stake consensus protocol for a public blockchain, while the other consensus protocols listed above may be appropriate for other situations.
+CBC Casper research began as an exploration into Proof of Stake consensus protocols for public blockchains, but has since evolved into a more general branch of research! There are currently multiple consensus protocols within the CBC Casper family. One of these protocols, known as Casper the Friendly GHOST, can be parameterized as a Proof of Stake protocol for a public blockchain.
 
 ## Wait, what's Proof of Stake?
-In general, Proof of Stake (PoS) is a proposed replacement for [Proof of Work](https://en.bitcoin.it/wiki/Proof_of_work), the consensus algorithm that most public blockchains (Bitcoin, Ethereum) use today.
+Proof of Stake (PoS) is a proposed replacement for [Proof of Work](https://en.bitcoin.it/wiki/Proof_of_work), the consensus algorithm that most public blockchains (Bitcoin, Ethereum) use today. If you haven't already, check out the [Proof of Stake FAQ](https://github.com/ethereum/wiki/wiki/Proof-of-Stake-FAQ), which will hopefully convince you of the relative benefits of PoS. We will expand on these benefits throughout the rest of this FAQ.
 
-You can read a great FAQ about PoS [here](https://github.com/ethereum/wiki/wiki/Proof-of-Stake-FAQ), which will hopefully convince you of the relative benefits of PoS. We will expand on these benefits throughout the rest of this FAQ.
+## How does CBC Casper relate to other branches of Ethereum research?
+There are currently two main branches of Ethereum research - one of them is CBC Casper.
 
-## How does Casper the Friendly GHOST (TFG) relate to other branches of Ethereum PoS research?
-The other main branch of Ethereum PoS research is Casper the Friendly Finality Gadget ([Casper FFG](https://ethresear.ch/t/casper-ffg-with-one-message-type-and-simpler-fork-choice-rule/103)). Both Casper TFG and Casper FFG are both PoS consensus protocols for public blockchains. However, the two protocols approach this in dramatically different ways.
+The current main branch of Ethereum research is known as Serenity, Eth 2.0 or Shasper. To summarize, the research is currently focused on specifying and building a new chain, known as the "beacon chain," that is tied to Ethereum main net, but runs a pure Proof of Stake consensus protocol. This consensus protocol is based on research known as [Casper the Friendly Finality Gadget](https://ethresear.ch/t/casper-ffg-with-one-message-type-and-simpler-fork-choice-rule/103), as is not in the CBC Casper family of protocols. Furthermore, the beacon chain will allow for some amount of scalability!
 
-Casper FFG is designed as an overlay to an existing PoW blockchain (or any chain with some "block proposal mechanism"). There are _epochs_ of some specified length (currently, 50 blocks) during which validators "vote" on the chain that they believe to be the canonical one. When two consecutive epochs achieve >2/3 votes-by-weight, the first of these epochs is "finalized". This approach is inspired by existing BFT consensus algorithms such as [PBFT](http://pmg.csail.mit.edu/papers/osdi99.pdf) and [Tendermint](https://tendermint.com/static/docs/tendermint.pdf), but FFG is simpler in that it only requires one message type (a vote). You can read more about Casper FFG [here](https://ethresear.ch/t/casper-ffg-with-one-message-type-and-simpler-fork-choice-rule/103/40).
+CBC Casper is the other main branch of Ethereum research. It focuses on many of the same problems, but approaches them in a different way. In many ways, it's a more dramatic and fundamental reconsidering of the problem of consensus as compared to the above. As such, CBC Casper research is farther from practical implementation!
 
-Casper TFG is a much more dramatic overhaul to blockchain consensus and cannot be layered on top of an existing PoW chain. Fundamentally, it differs from FFG because the blocks themselves become the votes. Along with this, there is no concept of an epoch; validators make, send and receive blocks while detecting "finality" on blocks further back in the chain.
+For a much more thorough overview of past and current Ethereum research, check out an overview video TODO: insert video.
 
-As a result of these differences, the finality gadget is much easier to implement on the existing Ethereum chain, and so will likely be the first PoS protocol used by Ethereum. In the future, the two branches of research will continue to inform each other as PoS continues to evolve and improve.
+## What is a decision in a consensus protocol?
+If you're coming from the current public blockchain world, the idea of a "decision" in a consensus algorithm may seem foreign. After all, nodes in Proof of Work never make any final decisions - if a longer chain ever shows up, they will orphan all blocks in the shorter chain. As such, nodes never
+
+TODO.
+
+In CBC Casper, nodes make final decisions on certain values. In the case of a blockchain, nodes will be able to detect when certain
+
+However, the Proof of Stake protocols we discuss here attempt to give nodes the ability to make decisions. Furthermore, these decisions are "safe", in that it is impossible for two protocol-following nodes to make conflicting decisions in some contexts.
 
 ## What is a decision? How do decisions relate to PoS consensus protocols?
 
